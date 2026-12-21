@@ -36,7 +36,7 @@ jobs:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
               with:
                   ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.ref }}
-            - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+            - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
               with:
                   channel: stable
                   cache: true
@@ -147,7 +147,7 @@ jobs:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
               with:
                   ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.ref }}
-            - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+            - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
               with:
                   channel: stable
                   cache: true
@@ -188,7 +188,7 @@ jobs:
                   # release_decision.dart reads the pubspec at the SHA the push
                   # started from, which a shallow checkout does not have.
                   fetch-depth: 0
-            - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+            - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
               with:
                   channel: stable
                   cache: true
