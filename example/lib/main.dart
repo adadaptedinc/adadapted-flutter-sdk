@@ -9,7 +9,7 @@ import 'dart:io';
 
 import 'package:adadapted_flutter_sdk/adadapted_flutter_sdk.dart';
 import 'package:app_tracking_transparency/app_tracking_transparency.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The app ID this demo serves ads for.
 const String demoAppId = '7D58810X6333241C';
