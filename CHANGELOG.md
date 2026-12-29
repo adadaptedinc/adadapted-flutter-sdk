@@ -37,6 +37,9 @@ this as a release.
   countdown, so one malformed value left the zone with no ad, no timer and
   nothing to wake it — reporting nothing to the host or the API. It is now
   reported as `render_failed` like any other creative that will not display.
+- **Apps on Flutter 3.44 can install the package.** 3.44 is the declared minimum,
+  but every 3.44 release pins `flutter_test` to `clock` 1.1.2 and this package
+  required 1.1.3, so an app with the default test setup failed to resolve.
 
 ### Added
 
@@ -47,6 +50,9 @@ this as a release.
 
 ### Changed
 
+- **The library no longer imports `package:flutter/material.dart`**, which
+  Flutter 3.50 deprecates. It only ever used `widgets.dart`, so nothing changes
+  for a host app, and it does not depend on `material_ui`.
 - **The example app requests App Tracking Transparency before `initialize()`**,
   using `app_tracking_transparency`, and no longer passes a hardcoded
   `advertiserId`. It is the only runnable reference partners have, and a literal

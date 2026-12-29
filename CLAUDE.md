@@ -116,6 +116,7 @@ A port of `adadapted-react-native-sdk`, which is itself a port of the Android SD
 
 ### Key patterns
 
+- **The library imports `widgets.dart`, never Material** — `package:flutter/material.dart` is deprecated from Flutter 3.50, and its replacement, `material_ui`, defines separate classes, so depending on it would be a breaking change for host apps. Only the tests and the example use `material_ui`.
 - **Callback-based API** — the SDK uses callbacks (`onAddToListTriggered`, `onOutOfAppPayloadAvailable`) rather than streams for consumer-facing events. A zone with no `onAddToListTriggered` falls back to the one given to `initialize()`.
 - **Keyword intercepts** — `performKeywordSearch()` matches search terms against API-provided intercepts. `min_match_length` is no longer served, so the minimum is hardcoded to 3, as `KeywordInterceptMatcher` does. Only terms that *start with* the search are matched.
 - **Deferred ATL interaction** — clicking an "add to list" ad reports `atl_ad_clicked`, **not** an interaction. The interaction is earned when the host confirms the items reached the list, via `acknowledge()`. Ported from `AdContent.itemAcknowledge`, including its guard against one click reporting two interactions.
