@@ -22,7 +22,8 @@ environment:
 dependencies:
   # Lets the session window and the refresh countdown be driven by a fake clock
   # in tests. Every wall-clock read in this package goes through it.
-  clock: ^1.1.3
+  # Not ^1.1.3: Flutter 3.44 pins flutter_test to clock 1.1.2.
+  clock: ^1.1.2
   flutter:
     sdk: flutter
   http: ^1.6.0
@@ -34,6 +35,9 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   flutter_test:
     sdk: flutter
+  # Tests only. The library stays on widgets.dart: depending on material_ui would
+  # be a breaking change for host apps.
+  material_ui: ^1.0.0
   # Imported directly by the fake web view platform the AdZone tests run against.
   webview_flutter_platform_interface: ^2.15.1
 

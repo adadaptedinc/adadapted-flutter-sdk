@@ -7,8 +7,8 @@ import 'package:adadapted_flutter_sdk/adadapted_flutter_sdk.dart';
 // directly is what keeps the allowlist honest without a url_launcher fake.
 import 'package:adadapted_flutter_sdk/src/components/ad_zone.dart'
     show resolveActionUrl;
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 
 import 'support/fake_webview_platform.dart';
