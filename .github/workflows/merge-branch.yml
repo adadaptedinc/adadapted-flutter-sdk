@@ -67,6 +67,49 @@ jobs:
             - name: Android Build Validation
               run: flutter build apk --debug
               working-directory: example
+    # The example declares the same AGP version as the plugin, and `validation`
+    # builds it on the latest Flutter. This builds what a host app has instead: a
+    # new app on the oldest Flutter that pubspec.yaml allows. It is not in main's
+    # required-checks ruleset, but create_release_version needs it.
+    android_minimum_flutter:
+        name: android minimum flutter
+        # Guarded like detect_ios_changes, so an open PR does not run it twice.
+        if: ${{ github.event_name == 'pull_request' || github.ref_name == 'main' }}
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+              with:
+                  ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.ref }}
+            # Read from the pubspec so that the two cannot drift apart.
+            - name: Read the minimum Flutter version
+              id: minimum
+              run: |
+                  VERSION=$(sed -nE 's/^  flutter: ">=([0-9]+\.[0-9]+\.[0-9]+)"$/\1/p' pubspec.yaml)
+                  if [ -z "$VERSION" ]; then
+                    echo "::error::No minimum Flutter version found in pubspec.yaml"
+                    exit 1
+                  fi
+                  echo "Minimum Flutter version: $VERSION"
+                  echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+            - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+              with:
+                  channel: stable
+                  flutter-version: ${{ steps.minimum.outputs.version }}
+                  cache: true
+            # The old Flutter pins an old Gradle, which a newer runner default JDK
+            # could one day stop supporting.
+            - name: Pin the JDK
+              run: |
+                  test -d "$JAVA_HOME_21_X64"
+                  echo "JAVA_HOME=$JAVA_HOME_21_X64" >> "$GITHUB_ENV"
+            - name: Create a host app
+              run: |
+                  flutter create --platforms android --empty "$RUNNER_TEMP/host_app"
+                  cd "$RUNNER_TEMP/host_app"
+                  flutter pub add "adadapted_flutter_sdk:{path: $GITHUB_WORKSPACE}"
+            - name: Android Build Validation (minimum Flutter)
+              run: flutter build apk --debug
+              working-directory: ${{ runner.temp }}/host_app
     # Whether the iOS build needs to run at all. macOS runners bill at roughly
     # ten times the Linux rate, and most merges here are Dart, docs or CI, none
     # of which can break a Swift compile. This job is pennies on Linux and lets
@@ -167,15 +210,15 @@ jobs:
         # `!cancelled()` is required because ios_validation is skipped on most
         # merges, and a skipped dependency would otherwise skip this job and
         # silently stop cutting releases. The conditions below therefore have to
-        # state what is actually wanted: validation passed, and the iOS build
-        # did not fail (skipped is fine).
+        # state what is actually wanted: validation and the minimum Flutter
+        # build passed, and the iOS build did not fail (skipped is fine).
         #
         # It is deliberately not `always()`, which runs even when the whole run
         # is cancelled: cancelling mid-iOS-build would leave ios_validation at
         # `cancelled`, which passes `!= 'failure'`, and this job would tag and
         # publish off a run a human stopped. A publish cannot be taken back.
-        if: ${{ !cancelled() && github.event_name == 'push' && github.ref_name == 'main' && needs.validation.result == 'success' && needs.detect_ios_changes.result == 'success' && needs.ios_validation.result != 'failure' }}
-        needs: [validation, detect_ios_changes, ios_validation]
+        if: ${{ !cancelled() && github.event_name == 'push' && github.ref_name == 'main' && needs.validation.result == 'success' && needs.android_minimum_flutter.result == 'success' && needs.detect_ios_changes.result == 'success' && needs.ios_validation.result != 'failure' }}
+        needs: [validation, android_minimum_flutter, detect_ios_changes, ios_validation]
         runs-on: ubuntu-latest
         permissions:
             contents: write

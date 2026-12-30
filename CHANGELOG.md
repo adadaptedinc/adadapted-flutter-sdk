@@ -40,6 +40,10 @@ this as a release.
 - **Apps on Flutter 3.44 can install the package.** 3.44 is the declared minimum,
   but every 3.44 release pins `flutter_test` to `clock` 1.1.2 and this package
   required 1.1.3, so an app with the default test setup failed to resolve.
+- **Apps on Flutter 3.44 build for Android.** The plugin's `sourceSets` block failed
+  with a `ClassCastException` in an app using the Android Gradle Plugin version
+  that 3.44's template sets. The block only named a default directory, so it is
+  gone.
 
 ### Added
 
