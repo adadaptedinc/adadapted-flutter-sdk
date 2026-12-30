@@ -35,11 +35,12 @@ Pre-commit runs format, analyze, the version check and the full test suite, plus
 
 `main` is protected: changes go through a PR, and the required status check is the CI job literally named `validation` — do not rename that job.
 
-`merge-branch.yml` runs four jobs:
+`merge-branch.yml` runs five jobs:
 
 | Job | Runner | When |
 | --- | --- | --- |
 | `validation` | Linux | Every push and PR. Format, analyze, version check, tests, and the example's **Android** build |
+| `android_minimum_flutter` | Linux | PRs and `main`. Builds a freshly created app against the plugin on the minimum Flutter in `pubspec.yaml`. Not a required check, but a release needs it |
 | `detect_ios_changes` | Linux | PRs and `main`. Diffs the changed paths to decide the next job |
 | `ios_validation` | **macOS** | Only when `ios/`, `example/ios/`, a pubspec, `example/pubspec.lock` or `.github/workflows/` changed. Builds the example for the simulator |
 | `create_release_version` | Linux | Pushes to `main`, when the version changed |
@@ -47,7 +48,7 @@ Pre-commit runs format, analyze, the version check and the full test suite, plus
 Two things about that shape are load-bearing:
 
 - **`ios_validation` is conditional, and is deliberately *not* in the required-checks ruleset.** A required check that sometimes does not run needs the ruleset configured to match it. Wire it in deliberately or leave it out.
-- **`create_release_version` uses `!cancelled()`.** `ios_validation` is skipped on most merges, and a skipped dependency would otherwise skip the release job and quietly stop cutting releases. Its condition therefore states what is wanted outright: `validation` succeeded, the detect job succeeded, and the iOS build did not *fail* — skipped being fine. It is **not** `always()`, which runs even when the run is cancelled: a cancel during the macOS build leaves `ios_validation` at `cancelled`, which passes `!= 'failure'`, and the release job would tag and publish off a run a human stopped.
+- **`create_release_version` uses `!cancelled()`.** `ios_validation` is skipped on most merges, and a skipped dependency would otherwise skip the release job and quietly stop cutting releases. Its condition therefore states what is wanted outright: `validation` and `android_minimum_flutter` succeeded, the detect job succeeded, and the iOS build did not *fail* — skipped being fine. It is **not** `always()`, which runs even when the run is cancelled: a cancel during the macOS build leaves `ios_validation` at `cancelled`, which passes `!= 'failure'`, and the release job would tag and publish off a run a human stopped.
 
 macOS runners bill at roughly ten times the Linux rate, which is the whole reason for the path filter. `detect_ios_changes` also guards against running twice: both `push` and `pull_request` fire for a branch with an open PR, and `validation` wears that duplication on Linux where it is cheap.
 

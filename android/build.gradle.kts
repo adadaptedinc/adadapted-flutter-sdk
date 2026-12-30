@@ -48,11 +48,8 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    sourceSets {
-        getByName("main") {
-            java.srcDirs("src/main/kotlin")
-        }
-    }
+    // Deliberately no `sourceSets` block: src/main/kotlin is already a default, and
+    // the block fails on older AGPs, such as the 9.0.1 of a new Flutter 3.44 app.
 
     defaultConfig {
         minSdk = 24
